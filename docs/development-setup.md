@@ -8,6 +8,7 @@
 | Java (Corretto JDK 21) | ✅ Installed | Android Gradle builds |
 | Android SDK (cmdline-tools, platform-tools, platform-36, build-tools 36) | ✅ Installed at `%LOCALAPPDATA%\Android\Sdk` | building/running on Android |
 | Web (Chrome) | ✅ Works (`flutter run -d chrome`) | browser preview |
+| iOS target | ✅ Configured (deployment target 13.0) | **build needs macOS + Xcode** |
 | Visual Studio (Desktop C++) | ❌ Not installed | building/running Windows desktop |
 | Windows Developer Mode | ❌ Off | Windows plugin symlinks |
 
@@ -30,6 +31,17 @@ To run on a physical device:
    "Allow USB debugging?" prompt.
 2. `adb devices` should list it as `device` (not `unauthorized`).
 3. `flutter run -d <serial>` — first build auto-installs NDK + CMake via Gradle (slow once).
+
+### iOS — configured, but CANNOT be built on Windows
+The `ios/` platform is scaffolded with `IPHONEOS_DEPLOYMENT_TARGET = 13.0` (covers iPhone 6s
+/ 2015 and newer — ~11 years; 13.0 is also the floor required by flutter_local_notifications v21).
+Building/running iOS requires **macOS + Xcode + CocoaPods** (or a macOS CI runner such as
+GitHub Actions `macos-latest` / Codemagic). On a Mac: `flutter pub get` → `cd ios && pod install`
+→ `flutter run -d <ios-device>` (or `flutter build ipa`).
+
+> Notifications stay **Android-only** for now (no-op on iOS). Enabling iOS reminders later needs
+> `DarwinInitializationSettings` in the notification service + `UNUserNotificationCenter` delegate
+> wiring in `ios/Runner/AppDelegate.swift`.
 
 ### Windows desktop
 1. Install Visual Studio with the **"Desktop development with C++"** workload.

@@ -1,7 +1,8 @@
 # System Architecture
 
 Offline-first Flutter app. Vietnamese lunar calendar + local anniversary reminders.
-Targets: Windows desktop + Android. No network, no backend, no auth.
+Targets: Android (min API 24), iOS (min 13.0), Web (Chrome), Windows desktop.
+No network, no backend, no auth.
 
 ## Layered design
 

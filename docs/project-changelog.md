@@ -32,8 +32,15 @@ All notable changes to this project. Newest first.
 - 29 tests pass: lunar converter, seeder/repository (in-memory Drift), next-occurrence edge cases,
   reminder date-math, and widget smoke tests. `flutter analyze` clean.
 
+### Platforms
+- Android: `minSdk` pinned to **API 24** (Android 7.0, 2016) — ~10 years of devices.
+- iOS: target added, `IPHONEOS_DEPLOYMENT_TARGET = 13.0` (iPhone 6s/2015+, ~11 years). Build needs macOS.
+- Web: runnable via `flutter run -d chrome` (Drift wasm assets in `web/`).
+- Notifications remain Android-only (no-op on iOS/web/desktop).
+
 ### Notes
-- Android SDK and Visual Studio (Desktop C++) not yet installed — device/desktop builds deferred.
+- Android SDK installed at `%LOCALAPPDATA%\Android\Sdk`; Visual Studio (Desktop C++) and macOS
+  not available here — Windows-desktop and iOS builds are deferred to the appropriate host.
   `flutter analyze` and `flutter test` work without them.
 - Known v1 limitations: desktop notifications out of scope; leap-month anniversaries are marked on
   the calendar only in years that actually have that leap month (the scheduler still reminds via the
