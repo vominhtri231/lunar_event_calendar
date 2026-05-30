@@ -1,6 +1,7 @@
 # CK tooling / local
 .claude/
 /plans
+CLAUDE.md
 
 # Miscellaneous
 *.class

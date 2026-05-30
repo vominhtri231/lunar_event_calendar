@@ -19,8 +19,21 @@ part 'app-database.g.dart';
 class AppDatabase extends _$AppDatabase {
   /// Opens the on-device database. Pass a custom [executor] (e.g.
   /// `NativeDatabase.memory()`) in tests.
+  ///
+  /// The [web] options are required for web builds (they point at the
+  /// `sqlite3.wasm` + `drift_worker.js` assets in `web/`); they are ignored on
+  /// native platforms.
   AppDatabase([QueryExecutor? executor])
-      : super(executor ?? driftDatabase(name: 'lunar_calendar'));
+      : super(
+          executor ??
+              driftDatabase(
+                name: 'lunar_calendar',
+                web: DriftWebOptions(
+                  sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+                  driftWorker: Uri.parse('drift_worker.js'),
+                ),
+              ),
+        );
 
   @override
   int get schemaVersion => 1;
