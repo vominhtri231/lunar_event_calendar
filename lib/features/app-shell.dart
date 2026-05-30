@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/db/seed-provider.dart';
+import '../l10n/app-strings.dart';
 import 'anniversaries/anniversaries-screen.dart';
 import 'calendar/calendar-screen.dart';
 import 'settings/settings-providers.dart';
@@ -26,6 +27,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final seed = ref.watch(databaseSeedProvider);
     // Keep reminders in sync with settings + anniversaries (no-op off Android).
     ref.watch(reminderSyncProvider);
@@ -38,21 +40,21 @@ class _AppShellState extends ConsumerState<AppShell> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month),
-              label: 'Lịch',
+              icon: const Icon(Icons.calendar_month_outlined),
+              selectedIcon: const Icon(Icons.calendar_month),
+              label: s.navCalendar,
             ),
             NavigationDestination(
-              icon: Icon(Icons.celebration_outlined),
-              selectedIcon: Icon(Icons.celebration),
-              label: 'Sự kiện',
+              icon: const Icon(Icons.celebration_outlined),
+              selectedIcon: const Icon(Icons.celebration),
+              label: s.navEvents,
             ),
             NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings),
-              label: 'Cài đặt',
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: s.navSettings,
             ),
           ],
         ),
@@ -68,20 +70,21 @@ class _SeedingScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Scaffold(
       body: Center(
         child: error == null
-            ? const Column(
+            ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Đang chuẩn bị lịch âm...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(s.preparingCalendar),
                 ],
               )
             : Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('Không thể khởi tạo lịch âm:\n$error'),
+                child: Text(s.initError(error!)),
               ),
       ),
     );

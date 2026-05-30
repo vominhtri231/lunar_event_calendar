@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/app-strings.dart';
 import '../calendar-controller.dart';
 
 /// Month navigation bar: ‹ prev · "Tháng M/YYYY" · next › and a "today" action.
@@ -9,6 +10,7 @@ class CalendarHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final focused = ref.watch(calendarControllerProvider);
     final controller = ref.read(calendarControllerProvider.notifier);
     final theme = Theme.of(context);
@@ -20,12 +22,12 @@ class CalendarHeader extends ConsumerWidget {
           IconButton(
             onPressed: controller.previousMonth,
             icon: const Icon(Icons.chevron_left),
-            tooltip: 'Tháng trước',
+            tooltip: s.prevMonthTooltip,
           ),
           Expanded(
             child: Center(
               child: Text(
-                'Tháng ${focused.month}/${focused.year}',
+                s.monthLabel(focused.month, focused.year),
                 style: theme.textTheme.titleLarge,
               ),
             ),
@@ -33,12 +35,12 @@ class CalendarHeader extends ConsumerWidget {
           IconButton(
             onPressed: controller.isCurrentMonth ? null : controller.goToToday,
             icon: const Icon(Icons.today),
-            tooltip: 'Hôm nay',
+            tooltip: s.todayTooltip,
           ),
           IconButton(
             onPressed: controller.nextMonth,
             icon: const Icon(Icons.chevron_right),
-            tooltip: 'Tháng sau',
+            tooltip: s.nextMonthTooltip,
           ),
         ],
       ),

@@ -16,6 +16,9 @@ class AppSettingsTable extends Table {
   BoolColumn get notificationsEnabled =>
       boolean().withDefault(const Constant(false))();
 
+  /// UI language code ('vi' | 'en'). Null → follow the device locale.
+  TextColumn get languageCode => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

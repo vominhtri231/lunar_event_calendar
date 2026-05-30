@@ -1041,6 +1041,17 @@ class $AppSettingsTableTable extends AppSettingsTable
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _languageCodeMeta = const VerificationMeta(
+    'languageCode',
+  );
+  @override
+  late final GeneratedColumn<String> languageCode = GeneratedColumn<String>(
+    'language_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1048,6 +1059,7 @@ class $AppSettingsTableTable extends AppSettingsTable
     notificationHour,
     notificationMinute,
     notificationsEnabled,
+    languageCode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1100,6 +1112,15 @@ class $AppSettingsTableTable extends AppSettingsTable
         ),
       );
     }
+    if (data.containsKey('language_code')) {
+      context.handle(
+        _languageCodeMeta,
+        languageCode.isAcceptableOrUnknown(
+          data['language_code']!,
+          _languageCodeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1129,6 +1150,10 @@ class $AppSettingsTableTable extends AppSettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}notifications_enabled'],
       )!,
+      languageCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_code'],
+      ),
     );
   }
 
@@ -1149,12 +1174,16 @@ class AppSettingsTableData extends DataClass
   final int notificationHour;
   final int notificationMinute;
   final bool notificationsEnabled;
+
+  /// UI language code ('vi' | 'en'). Null → follow the device locale.
+  final String? languageCode;
   const AppSettingsTableData({
     required this.id,
     required this.defaultAdvanceDays,
     required this.notificationHour,
     required this.notificationMinute,
     required this.notificationsEnabled,
+    this.languageCode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1164,6 +1193,9 @@ class AppSettingsTableData extends DataClass
     map['notification_hour'] = Variable<int>(notificationHour);
     map['notification_minute'] = Variable<int>(notificationMinute);
     map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
+    if (!nullToAbsent || languageCode != null) {
+      map['language_code'] = Variable<String>(languageCode);
+    }
     return map;
   }
 
@@ -1174,6 +1206,9 @@ class AppSettingsTableData extends DataClass
       notificationHour: Value(notificationHour),
       notificationMinute: Value(notificationMinute),
       notificationsEnabled: Value(notificationsEnabled),
+      languageCode: languageCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(languageCode),
     );
   }
 
@@ -1190,6 +1225,7 @@ class AppSettingsTableData extends DataClass
       notificationsEnabled: serializer.fromJson<bool>(
         json['notificationsEnabled'],
       ),
+      languageCode: serializer.fromJson<String?>(json['languageCode']),
     );
   }
   @override
@@ -1201,6 +1237,7 @@ class AppSettingsTableData extends DataClass
       'notificationHour': serializer.toJson<int>(notificationHour),
       'notificationMinute': serializer.toJson<int>(notificationMinute),
       'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
+      'languageCode': serializer.toJson<String?>(languageCode),
     };
   }
 
@@ -1210,12 +1247,14 @@ class AppSettingsTableData extends DataClass
     int? notificationHour,
     int? notificationMinute,
     bool? notificationsEnabled,
+    Value<String?> languageCode = const Value.absent(),
   }) => AppSettingsTableData(
     id: id ?? this.id,
     defaultAdvanceDays: defaultAdvanceDays ?? this.defaultAdvanceDays,
     notificationHour: notificationHour ?? this.notificationHour,
     notificationMinute: notificationMinute ?? this.notificationMinute,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+    languageCode: languageCode.present ? languageCode.value : this.languageCode,
   );
   AppSettingsTableData copyWithCompanion(AppSettingsTableCompanion data) {
     return AppSettingsTableData(
@@ -1232,6 +1271,9 @@ class AppSettingsTableData extends DataClass
       notificationsEnabled: data.notificationsEnabled.present
           ? data.notificationsEnabled.value
           : this.notificationsEnabled,
+      languageCode: data.languageCode.present
+          ? data.languageCode.value
+          : this.languageCode,
     );
   }
 
@@ -1242,7 +1284,8 @@ class AppSettingsTableData extends DataClass
           ..write('defaultAdvanceDays: $defaultAdvanceDays, ')
           ..write('notificationHour: $notificationHour, ')
           ..write('notificationMinute: $notificationMinute, ')
-          ..write('notificationsEnabled: $notificationsEnabled')
+          ..write('notificationsEnabled: $notificationsEnabled, ')
+          ..write('languageCode: $languageCode')
           ..write(')'))
         .toString();
   }
@@ -1254,6 +1297,7 @@ class AppSettingsTableData extends DataClass
     notificationHour,
     notificationMinute,
     notificationsEnabled,
+    languageCode,
   );
   @override
   bool operator ==(Object other) =>
@@ -1263,7 +1307,8 @@ class AppSettingsTableData extends DataClass
           other.defaultAdvanceDays == this.defaultAdvanceDays &&
           other.notificationHour == this.notificationHour &&
           other.notificationMinute == this.notificationMinute &&
-          other.notificationsEnabled == this.notificationsEnabled);
+          other.notificationsEnabled == this.notificationsEnabled &&
+          other.languageCode == this.languageCode);
 }
 
 class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
@@ -1272,12 +1317,14 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
   final Value<int> notificationHour;
   final Value<int> notificationMinute;
   final Value<bool> notificationsEnabled;
+  final Value<String?> languageCode;
   const AppSettingsTableCompanion({
     this.id = const Value.absent(),
     this.defaultAdvanceDays = const Value.absent(),
     this.notificationHour = const Value.absent(),
     this.notificationMinute = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
+    this.languageCode = const Value.absent(),
   });
   AppSettingsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -1285,6 +1332,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     this.notificationHour = const Value.absent(),
     this.notificationMinute = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
+    this.languageCode = const Value.absent(),
   });
   static Insertable<AppSettingsTableData> custom({
     Expression<int>? id,
@@ -1292,6 +1340,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     Expression<int>? notificationHour,
     Expression<int>? notificationMinute,
     Expression<bool>? notificationsEnabled,
+    Expression<String>? languageCode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1301,6 +1350,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
       if (notificationMinute != null) 'notification_minute': notificationMinute,
       if (notificationsEnabled != null)
         'notifications_enabled': notificationsEnabled,
+      if (languageCode != null) 'language_code': languageCode,
     });
   }
 
@@ -1310,6 +1360,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     Value<int>? notificationHour,
     Value<int>? notificationMinute,
     Value<bool>? notificationsEnabled,
+    Value<String?>? languageCode,
   }) {
     return AppSettingsTableCompanion(
       id: id ?? this.id,
@@ -1317,6 +1368,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
       notificationHour: notificationHour ?? this.notificationHour,
       notificationMinute: notificationMinute ?? this.notificationMinute,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      languageCode: languageCode ?? this.languageCode,
     );
   }
 
@@ -1338,6 +1390,9 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     if (notificationsEnabled.present) {
       map['notifications_enabled'] = Variable<bool>(notificationsEnabled.value);
     }
+    if (languageCode.present) {
+      map['language_code'] = Variable<String>(languageCode.value);
+    }
     return map;
   }
 
@@ -1348,7 +1403,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
           ..write('defaultAdvanceDays: $defaultAdvanceDays, ')
           ..write('notificationHour: $notificationHour, ')
           ..write('notificationMinute: $notificationMinute, ')
-          ..write('notificationsEnabled: $notificationsEnabled')
+          ..write('notificationsEnabled: $notificationsEnabled, ')
+          ..write('languageCode: $languageCode')
           ..write(')'))
         .toString();
   }
@@ -1876,6 +1932,7 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder =
       Value<int> notificationHour,
       Value<int> notificationMinute,
       Value<bool> notificationsEnabled,
+      Value<String?> languageCode,
     });
 typedef $$AppSettingsTableTableUpdateCompanionBuilder =
     AppSettingsTableCompanion Function({
@@ -1884,6 +1941,7 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
       Value<int> notificationHour,
       Value<int> notificationMinute,
       Value<bool> notificationsEnabled,
+      Value<String?> languageCode,
     });
 
 class $$AppSettingsTableTableFilterComposer
@@ -1917,6 +1975,11 @@ class $$AppSettingsTableTableFilterComposer
 
   ColumnFilters<bool> get notificationsEnabled => $composableBuilder(
     column: $table.notificationsEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1954,6 +2017,11 @@ class $$AppSettingsTableTableOrderingComposer
     column: $table.notificationsEnabled,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableTableAnnotationComposer
@@ -1985,6 +2053,11 @@ class $$AppSettingsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get notificationsEnabled => $composableBuilder(
     column: $table.notificationsEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
     builder: (column) => column,
   );
 }
@@ -2031,12 +2104,14 @@ class $$AppSettingsTableTableTableManager
                 Value<int> notificationHour = const Value.absent(),
                 Value<int> notificationMinute = const Value.absent(),
                 Value<bool> notificationsEnabled = const Value.absent(),
+                Value<String?> languageCode = const Value.absent(),
               }) => AppSettingsTableCompanion(
                 id: id,
                 defaultAdvanceDays: defaultAdvanceDays,
                 notificationHour: notificationHour,
                 notificationMinute: notificationMinute,
                 notificationsEnabled: notificationsEnabled,
+                languageCode: languageCode,
               ),
           createCompanionCallback:
               ({
@@ -2045,12 +2120,14 @@ class $$AppSettingsTableTableTableManager
                 Value<int> notificationHour = const Value.absent(),
                 Value<int> notificationMinute = const Value.absent(),
                 Value<bool> notificationsEnabled = const Value.absent(),
+                Value<String?> languageCode = const Value.absent(),
               }) => AppSettingsTableCompanion.insert(
                 id: id,
                 defaultAdvanceDays: defaultAdvanceDays,
                 notificationHour: notificationHour,
                 notificationMinute: notificationMinute,
                 notificationsEnabled: notificationsEnabled,
+                languageCode: languageCode,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app-database.dart';
@@ -10,9 +11,14 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   return SettingsRepository(ref.watch(appDatabaseProvider));
 });
 
-final settingsStreamProvider =
-    StreamProvider<AppSettingsTableData>((ref) {
+final settingsStreamProvider = StreamProvider<AppSettingsTableData>((ref) {
   return ref.watch(settingsRepositoryProvider).watch();
+});
+
+/// Currently selected UI locale, or null to follow the device locale.
+final localeProvider = Provider<Locale?>((ref) {
+  final code = ref.watch(settingsStreamProvider).asData?.value.languageCode;
+  return code == null ? null : Locale(code);
 });
 
 /// Side-effecting coordinator: reschedules all reminders whenever the settings

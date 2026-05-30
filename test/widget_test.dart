@@ -17,6 +17,7 @@ void main() {
       (tester) async {
     // Stub the DB-backed providers so the boot test stays deterministic and
     // does not touch a live Drift stream (which leaks cleanup timers in tests).
+    // Pin the language to Vietnamese so labels are deterministic.
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -24,15 +25,15 @@ void main() {
           monthGridProvider.overrideWith((ref) => const <DayCell>[]),
           anniversaryListProvider
               .overrideWith((ref) => Stream.value(const <AnniversaryView>[])),
-          // SettingsScreen + reminder sync watch a live Drift stream; stub them.
           settingsStreamProvider.overrideWith(
             (ref) => Stream.value(
-              AppSettingsTableData(
+              const AppSettingsTableData(
                 id: 1,
                 defaultAdvanceDays: 3,
                 notificationHour: 8,
                 notificationMinute: 0,
                 notificationsEnabled: false,
+                languageCode: 'vi',
               ),
             ),
           ),
@@ -41,10 +42,13 @@ void main() {
         child: const LunarCalendarApp(),
       ),
     );
+    // Bounded pumps: let the localization delegates + stubbed futures resolve
+    // without pumpAndSettle (the splash spinner never settles).
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
 
-    // Bottom navigation destinations are present (nav labels are on-stage;
-    // off-stage tab AppBar titles are skipped by find.text).
+    // Bottom navigation destinations are present (Vietnamese labels).
     expect(find.text('Lịch'), findsOneWidget);
     expect(find.text('Sự kiện'), findsOneWidget);
     expect(find.text('Cài đặt'), findsOneWidget);

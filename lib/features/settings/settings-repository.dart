@@ -27,4 +27,9 @@ class SettingsRepository {
           notificationMinute: Value(minute),
         ),
       );
+
+  /// Sets the UI language ('vi' | 'en'), or null to follow the device locale.
+  Future<void> setLanguageCode(String? code) => db.settingsDao.updateSettings(
+        AppSettingsTableCompanion(languageCode: Value(code)),
+      );
 }

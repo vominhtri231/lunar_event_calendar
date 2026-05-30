@@ -36,5 +36,16 @@ class AppDatabase extends _$AppDatabase {
         );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          // v2: persisted UI language preference.
+          if (from < 2) {
+            await m.addColumn(appSettingsTable, appSettingsTable.languageCode);
+          }
+        },
+      );
 }

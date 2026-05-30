@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app-database.dart';
+import '../../l10n/app-strings.dart';
 import 'anniversary-providers.dart';
 
 /// Full-screen add/edit form for an anniversary. Pass [existing] to edit.
@@ -76,10 +77,11 @@ class _AnniversaryFormScreenState extends ConsumerState<AnniversaryFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final isEdit = widget.existing != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? 'Sửa sự kiện' : 'Thêm sự kiện'),
+        title: Text(isEdit ? s.editEvent : s.addEvent),
         actions: [
           IconButton(onPressed: _save, icon: const Icon(Icons.check)),
         ],
@@ -91,20 +93,20 @@ class _AnniversaryFormScreenState extends ConsumerState<AnniversaryFormScreen> {
           children: [
             TextFormField(
               controller: _title,
-              decoration: const InputDecoration(
-                labelText: 'Tên sự kiện',
-                hintText: 'VD: Giỗ ông nội',
+              decoration: InputDecoration(
+                labelText: s.eventName,
+                hintText: s.eventNameHint,
               ),
               textCapitalization: TextCapitalization.sentences,
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Nhập tên sự kiện' : null,
+                  (v == null || v.trim().isEmpty) ? s.eventNameRequired : null,
             ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _NumberDropdown(
-                    label: 'Ngày ÂL',
+                    label: s.lunarDayLabel,
                     value: _day,
                     max: 30,
                     onChanged: (v) => setState(() => _day = v),
@@ -113,7 +115,7 @@ class _AnniversaryFormScreenState extends ConsumerState<AnniversaryFormScreen> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: _NumberDropdown(
-                    label: 'Tháng ÂL',
+                    label: s.lunarMonthLabel,
                     value: _month,
                     max: 12,
                     onChanged: (v) => setState(() => _month = v),
@@ -123,27 +125,27 @@ class _AnniversaryFormScreenState extends ConsumerState<AnniversaryFormScreen> {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Tháng nhuận'),
+              title: Text(s.leapMonth),
               value: _isLeap,
               onChanged: (v) => setState(() => _isLeap = v),
             ),
             TextFormField(
               controller: _note,
-              decoration: const InputDecoration(labelText: 'Ghi chú (tuỳ chọn)'),
+              decoration: InputDecoration(labelText: s.noteOptional),
               maxLines: 2,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _advance,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Nhắc trước (ngày)',
-                helperText: 'Để trống = dùng mặc định trong Cài đặt',
+              decoration: InputDecoration(
+                labelText: s.advanceDaysLabel,
+                helperText: s.advanceDaysHelper,
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return null;
                 final n = int.tryParse(v.trim());
-                if (n == null || n < 0 || n > 60) return '0–60 ngày';
+                if (n == null || n < 0 || n > 60) return s.advanceDaysError;
                 return null;
               },
             ),

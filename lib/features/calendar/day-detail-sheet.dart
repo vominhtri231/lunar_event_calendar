@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/utils/date-format.dart';
+import '../../l10n/app-strings.dart';
 import '../anniversaries/anniversary-providers.dart';
 import 'models/day-cell.dart';
 
@@ -21,6 +21,7 @@ class _DayDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final theme = Theme.of(context);
     final all = ref.watch(anniversaryListProvider).asData?.value ?? const [];
     final onThisDay = all
@@ -36,27 +37,26 @@ class _DayDetail extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(formatSolarLong(cell.date), style: theme.textTheme.titleLarge),
+          Text(s.solarLong(cell.date), style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           Row(
             children: [
               Icon(Icons.brightness_2_outlined,
                   size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
-              Text(formatLunarLong(cell.lunar),
-                  style: theme.textTheme.bodyLarge),
+              Text(s.lunarLong(cell.lunar), style: theme.textTheme.bodyLarge),
             ],
           ),
           if (cell.isLunarMonthStart || cell.isFullMoon) ...[
             const SizedBox(height: 12),
             Chip(
-              label: Text(cell.isLunarMonthStart ? 'Mùng 1' : 'Ngày rằm'),
+              label: Text(cell.isLunarMonthStart ? s.mung1 : s.fullMoon),
               avatar: const Icon(Icons.nightlight_round, size: 18),
             ),
           ],
           if (onThisDay.isNotEmpty) ...[
             const Divider(height: 24),
-            Text('Sự kiện', style: theme.textTheme.titleMedium),
+            Text(s.navEvents, style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             for (final v in onThisDay)
               ListTile(

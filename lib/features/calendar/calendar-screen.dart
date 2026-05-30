@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/app-strings.dart';
 import '../anniversaries/anniversary-providers.dart';
 import 'day-detail-sheet.dart';
 import 'month-grid-provider.dart';
@@ -26,7 +27,8 @@ class CalendarScreen extends ConsumerWidget {
           Expanded(
             child: gridAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Lỗi tải lịch: $e')),
+              error: (e, _) =>
+                  Center(child: Text(AppStrings.of(context).calendarLoadError(e))),
               data: (cells) => LayoutBuilder(
                 builder: (context, constraints) {
                   const cols = 7, rows = 6;

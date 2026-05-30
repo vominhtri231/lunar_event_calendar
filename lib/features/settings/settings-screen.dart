@@ -3,60 +3,106 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app-database.dart';
 import '../../core/notifications/notification-providers.dart';
+import '../../l10n/app-strings.dart';
 import 'settings-providers.dart';
 
-/// Settings tab: reminder toggle, default advance days, notification time,
-/// and a test-notification action.
+/// Settings tab: language, reminder toggle, default advance days, and time.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final settingsAsync = ref.watch(settingsStreamProvider);
     final service = ref.read(notificationServiceProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Cài đặt')),
+      appBar: AppBar(title: Text(s.settingsTitle)),
       body: settingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Lỗi: $e')),
-        data: (s) => ListView(
+        error: (e, _) => Center(child: Text(s.genericError(e))),
+        data: (st) => ListView(
           children: [
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(s.language),
+              subtitle: Text(_languageLabel(s, st.languageCode)),
+              onTap: () => _editLanguage(context, ref, st.languageCode),
+            ),
+            const Divider(),
             if (!service.isSupported)
-              const ListTile(
-                leading: Icon(Icons.info_outline),
-                title: Text('Thông báo chỉ khả dụng trên Android'),
-                subtitle: Text('Phiên bản máy tính chưa hỗ trợ nhắc nhở.'),
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: Text(s.androidOnlyTitle),
+                subtitle: Text(s.androidOnlySubtitle),
               ),
             SwitchListTile(
               secondary: const Icon(Icons.notifications_active_outlined),
-              title: const Text('Bật nhắc nhở'),
-              value: s.notificationsEnabled,
+              title: Text(s.enableReminders),
+              value: st.notificationsEnabled,
               onChanged: (v) => _toggle(context, ref, v),
             ),
             ListTile(
               leading: const Icon(Icons.timelapse),
-              title: const Text('Nhắc trước mặc định'),
-              subtitle: Text('${s.defaultAdvanceDays} ngày'),
-              onTap: () => _editAdvanceDays(context, ref, s.defaultAdvanceDays),
+              title: Text(s.defaultLeadTime),
+              subtitle: Text(s.daysValue(st.defaultAdvanceDays)),
+              onTap: () => _editAdvanceDays(context, ref, st.defaultAdvanceDays),
             ),
             ListTile(
               leading: const Icon(Icons.schedule),
-              title: const Text('Giờ nhắc'),
-              subtitle: Text(_formatTime(s.notificationHour, s.notificationMinute)),
-              onTap: () => _editTime(context, ref, s),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.send_outlined),
-              title: const Text('Gửi thử thông báo'),
-              enabled: service.isSupported,
-              onTap: () => service.showTest(),
+              title: Text(s.reminderTime),
+              subtitle:
+                  Text(_formatTime(st.notificationHour, st.notificationMinute)),
+              onTap: () => _editTime(context, ref, st),
             ),
           ],
         ),
       ),
     );
+  }
+
+  String _languageLabel(AppStrings s, String? code) => switch (code) {
+        'vi' => 'Tiếng Việt',
+        'en' => 'English',
+        _ => s.languageSystem,
+      };
+
+  Future<void> _editLanguage(
+    BuildContext context,
+    WidgetRef ref,
+    String? current,
+  ) async {
+    final s = AppStrings.of(context);
+    final picked = await showDialog<_LangChoice>(
+      context: context,
+      builder: (context) {
+        Widget option(String label, String? code) => SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, _LangChoice(code)),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 32,
+                    child: current == code
+                        ? const Icon(Icons.check, size: 20)
+                        : null,
+                  ),
+                  Text(label),
+                ],
+              ),
+            );
+        return SimpleDialog(
+          title: Text(s.language),
+          children: [
+            option(s.languageSystem, null),
+            option('Tiếng Việt', 'vi'),
+            option('English', 'en'),
+          ],
+        );
+      },
+    );
+    if (picked != null) {
+      await ref.read(settingsRepositoryProvider).setLanguageCode(picked.code);
+    }
   }
 
   Future<void> _toggle(BuildContext context, WidgetRef ref, bool value) async {
@@ -68,9 +114,7 @@ class SettingsScreen extends ConsumerWidget {
       if (!granted) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Hãy cấp quyền thông báo để nhận nhắc nhở.'),
-            ),
+            SnackBar(content: Text(AppStrings.of(context).permissionNeeded)),
           );
         }
         return; // leave the setting disabled
@@ -87,7 +131,7 @@ class SettingsScreen extends ConsumerWidget {
     final picked = await showDialog<int>(
       context: context,
       builder: (context) => _NumberPickerDialog(
-        title: 'Nhắc trước (ngày)',
+        title: AppStrings.of(context).advanceDaysLabel,
         initial: current,
         max: 30,
       ),
@@ -100,11 +144,12 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _editTime(
     BuildContext context,
     WidgetRef ref,
-    AppSettingsTableData s,
+    AppSettingsTableData st,
   ) async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: s.notificationHour, minute: s.notificationMinute),
+      initialTime:
+          TimeOfDay(hour: st.notificationHour, minute: st.notificationMinute),
     );
     if (picked != null) {
       await ref
@@ -115,6 +160,13 @@ class SettingsScreen extends ConsumerWidget {
 
   String _formatTime(int h, int m) =>
       '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+}
+
+/// Wrapper so the language dialog can return an explicit "system" (null) choice
+/// distinctly from being dismissed.
+class _LangChoice {
+  const _LangChoice(this.code);
+  final String? code;
 }
 
 /// Simple +/- number picker dialog returning the chosen value.
@@ -137,6 +189,7 @@ class _NumberPickerDialogState extends State<_NumberPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return AlertDialog(
       title: Text(widget.title),
       content: Row(
@@ -157,11 +210,11 @@ class _NumberPickerDialogState extends State<_NumberPickerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Huỷ'),
+          child: Text(s.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _value),
-          child: const Text('Lưu'),
+          child: Text(s.save),
         ),
       ],
     );

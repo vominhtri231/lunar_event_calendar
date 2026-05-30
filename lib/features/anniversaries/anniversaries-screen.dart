@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app-database.dart';
-import '../../core/utils/date-format.dart';
+import '../../l10n/app-strings.dart';
 import 'anniversary-form.dart';
 import 'anniversary-providers.dart';
 import 'models/anniversary-view.dart';
@@ -13,18 +13,19 @@ class AnniversariesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final listAsync = ref.watch(anniversaryListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sự kiện & Kỷ niệm')),
+      appBar: AppBar(title: Text(s.anniversariesTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(context),
         icon: const Icon(Icons.add),
-        label: const Text('Thêm'),
+        label: Text(s.add),
       ),
       body: listAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Lỗi: $e')),
+        error: (e, _) => Center(child: Text(s.genericError(e))),
         data: (views) => views.isEmpty
             ? const _EmptyState()
             : ListView.builder(
@@ -49,15 +50,15 @@ class _AnniversaryTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final a = view.anniversary;
-    final leap = a.isLeapMonth ? 'n' : '';
-    final lunar = '${a.lunarDay}/${a.lunarMonth}$leap ÂL';
+    final lunar = s.anniversarySubtitle(a.lunarDay, a.lunarMonth, a.isLeapMonth);
     final days = view.daysUntil(DateTime.now());
     final countdown = days == 0
-        ? 'Hôm nay'
+        ? s.today
         : days == 1
-            ? 'Ngày mai'
-            : 'còn $days ngày';
+            ? s.tomorrow
+            : s.daysLeft(days);
 
     return Dismissible(
       key: ValueKey(a.id),
@@ -69,11 +70,10 @@ class _AnniversaryTile extends ConsumerWidget {
         child: const Icon(Icons.delete_outline),
       ),
       confirmDismiss: (_) => _confirmDelete(context, a.title),
-      onDismissed: (_) =>
-          ref.read(anniversaryRepositoryProvider).delete(a.id),
+      onDismissed: (_) => ref.read(anniversaryRepositoryProvider).delete(a.id),
       child: ListTile(
         title: Text(a.title),
-        subtitle: Text('$lunar • ${formatSolarLong(view.nextOccurrence)}'),
+        subtitle: Text('$lunar • ${s.solarLong(view.nextOccurrence)}'),
         trailing: Text(
           countdown,
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -87,19 +87,20 @@ class _AnniversaryTile extends ConsumerWidget {
 }
 
 Future<bool> _confirmDelete(BuildContext context, String title) async {
+  final s = AppStrings.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Xoá sự kiện?'),
-      content: Text('Xoá "$title" khỏi danh sách?'),
+      title: Text(s.deleteEventTitle),
+      content: Text(s.deleteEventMessage(title)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Huỷ'),
+          child: Text(s.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Xoá'),
+          child: Text(s.delete),
         ),
       ],
     ),
@@ -112,18 +113,16 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    final s = AppStrings.of(context);
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.celebration_outlined, size: 48),
-            SizedBox(height: 12),
-            Text(
-              'Chưa có sự kiện nào.\nNhấn "Thêm" để lưu ngày giỗ, sinh nhật âm lịch...',
-              textAlign: TextAlign.center,
-            ),
+            const Icon(Icons.celebration_outlined, size: 48),
+            const SizedBox(height: 12),
+            Text(s.emptyAnniversaries, textAlign: TextAlign.center),
           ],
         ),
       ),
