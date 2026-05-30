@@ -1,3 +1,4 @@
+import '../../l10n/app-strings.dart';
 import '../db/app-database.dart';
 import '../lunar/next-occurrence.dart';
 import 'notification-service.dart';
@@ -44,6 +45,7 @@ class ReminderScheduler {
     await service.cancelAll();
     if (!settings.notificationsEnabled) return;
 
+    final strings = appStringsForLanguageCode(settings.languageCode);
     final from = now ?? DateTime.now();
     final list = await db.anniversaryDao.getAll();
 
@@ -55,27 +57,40 @@ class ReminderScheduler {
         from: from,
       );
       final advance = a.advanceDays ?? settings.defaultAdvanceDays;
-      var fire = reminderFireTime(
+      // One reminder per day from `advance` days before through the event day.
+      final fires = reminderFireTimes(
         occurrence,
         advance,
         settings.notificationHour,
         settings.notificationMinute,
       );
-      // Lead window already elapsed but the event is still ahead → nudge soon.
-      if (!fire.isAfter(from) && occurrence.isAfter(from)) {
-        fire = from.add(const Duration(minutes: 1));
+      var scheduledAny = false;
+      for (final fire in fires) {
+        if (!fire.when.isAfter(from)) continue; // lead day already elapsed
+        await service.schedule(
+          id: notificationIdFor(a.id, fire.daysBefore),
+          title: a.title,
+          body: _body(strings, occurrence, fire.daysBefore),
+          when: fire.when,
+        );
+        scheduledAny = true;
       }
-      await service.schedule(
-        id: notificationIdFor(a.id),
-        title: a.title,
-        body: _body(occurrence, advance),
-        when: fire,
-      );
+      // Every lead day elapsed but the event is still ahead → nudge once soon.
+      if (!scheduledAny && occurrence.isAfter(from)) {
+        await service.schedule(
+          id: notificationIdFor(a.id, 0),
+          title: a.title,
+          body: _body(strings, occurrence, 0),
+          when: from.add(const Duration(minutes: 1)),
+        );
+      }
     }
   }
 
-  String _body(DateTime occurrence, int advance) {
+  String _body(AppStrings strings, DateTime occurrence, int daysBefore) {
     final date = '${occurrence.day}/${occurrence.month}/${occurrence.year}';
-    return advance <= 0 ? 'Hôm nay ($date)' : 'Còn $advance ngày nữa ($date)';
+    return daysBefore <= 0
+        ? strings.notifToday(date)
+        : strings.notifDaysLeft(daysBefore, date);
   }
 }

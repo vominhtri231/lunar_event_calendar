@@ -72,18 +72,6 @@ class NotificationService {
     if (isSupported) await _plugin.cancelAll();
   }
 
-  /// Shows an immediate notification so users can confirm reminders work.
-  Future<void> showTest() async {
-    if (!isSupported) return;
-    await init();
-    await _plugin.show(
-      id: 2147483646,
-      title: 'Thử thông báo',
-      body: 'Nhắc nhở đang hoạt động ✅',
-      notificationDetails: _details(),
-    );
-  }
-
   NotificationDetails _details() => const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,

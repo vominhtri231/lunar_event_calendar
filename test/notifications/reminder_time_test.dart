@@ -31,9 +31,9 @@ void main() {
 
   group('notificationIdFor', () {
     test('is stable and non-negative', () {
-      expect(notificationIdFor(5), 5);
-      expect(notificationIdFor(0), 0);
-      expect(notificationIdFor(2147483647), isNonNegative);
+      expect(notificationIdFor(5, 0), isNonNegative);
+      expect(notificationIdFor(5, 1), isNot(notificationIdFor(5, 0)));
+      expect(notificationIdFor(2147483647, 60), isNonNegative);
     });
   });
 }
