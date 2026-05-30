@@ -6,7 +6,8 @@
 |------|--------|-----------|
 | Flutter 3.44.0 stable / Dart 3.12.0 | ✅ Installed at `%USERPROFILE%\flutter` | analyze, test, codegen |
 | Java (Corretto JDK 21) | ✅ Installed | Android Gradle builds |
-| Android SDK | ❌ Not installed | building/running on Android |
+| Android SDK (cmdline-tools, platform-tools, platform-36, build-tools 36) | ✅ Installed at `%LOCALAPPDATA%\Android\Sdk` | building/running on Android |
+| Web (Chrome) | ✅ Works (`flutter run -d chrome`) | browser preview |
 | Visual Studio (Desktop C++) | ❌ Not installed | building/running Windows desktop |
 | Windows Developer Mode | ❌ Off | Windows plugin symlinks |
 
@@ -18,11 +19,17 @@
 
 ## To build / run on a device (later)
 
-### Android
-1. Install Android Studio → it installs the Android SDK + platform tools.
-2. `flutter doctor --android-licenses` (accept all).
-3. `flutter config --android-sdk <path>` if non-default.
-4. `flutter run -d <device>` or `flutter build apk --debug`.
+### Android — DONE (SDK installed without Android Studio / admin)
+The SDK lives at `%LOCALAPPDATA%\Android\Sdk` (cmdline-tools → `latest`, platform-tools,
+platforms;android-36, build-tools;36.0.0). User env vars `ANDROID_HOME` / `ANDROID_SDK_ROOT`
+are set and `platform-tools` is on PATH. `flutter doctor` shows Android toolchain ✅.
+
+To run on a physical device:
+1. On the phone: enable Developer Options (tap Build/OS version 7×) → turn on **USB debugging**
+   (Xiaomi/HyperOS also needs **Install via USB**), connect USB (MTP), and tap **Allow** on the
+   "Allow USB debugging?" prompt.
+2. `adb devices` should list it as `device` (not `unauthorized`).
+3. `flutter run -d <serial>` — first build auto-installs NDK + CMake via Gradle (slow once).
 
 ### Windows desktop
 1. Install Visual Studio with the **"Desktop development with C++"** workload.
