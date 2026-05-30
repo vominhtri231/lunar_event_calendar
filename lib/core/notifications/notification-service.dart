@@ -1,5 +1,4 @@
-import 'dart:io' show Platform;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -15,7 +14,9 @@ class NotificationService {
   static const _channelId = 'anniversary_reminders';
   static const _channelName = 'Nhắc nhở sự kiện';
 
-  bool get isSupported => Platform.isAndroid;
+  // Web-safe platform check (dart:io is unavailable on web).
+  bool get isSupported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   Future<void> init() async {
     if (_ready || !isSupported) return;
