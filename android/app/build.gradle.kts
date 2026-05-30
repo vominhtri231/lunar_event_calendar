@@ -22,7 +22,10 @@ android {
         applicationId = "com.example.lunaranniversary.lunar_calendar"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Pinned to API 24 (Android 7.0, 2016) for broad device support.
+        // This is also the floor required by flutter_local_notifications v21;
+        // going lower would mean downgrading that plugin.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
